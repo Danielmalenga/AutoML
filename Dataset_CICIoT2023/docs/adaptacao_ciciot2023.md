@@ -88,3 +88,18 @@ Próxima etapa: criar um clone local independente fixado ao commit de referênci
 Saída apresentada pelo pesquisador confirma o clone local em `Maquina_2_CICIoT2023/benchmark_ciciot2023`, branch `adaptacao-ciciot2023-v17`, HEAD `99f1f5bc557622489f230cbc7085106df0e23201`, 19 scripts Python e `git status --short` sem saída. O clone utilizou `--no-local --no-checkout` e o branch foi criado a partir do commit fixado; o remote foi orientado para a origem pública. Até esta etapa, não foram realizadas alterações no código da cópia nem iniciados novos treinamentos. A matriz permanece fora do clone.
 
 Próximo passo: módulo auxiliar de carregamento NPY em modo somente leitura (`mmap_mode='r'`, `allow_pickle=False`), com validação de shape, dtype e limites de leitura, sem montar um DataFrame integral e sem expor os campos de rótulo como preditores. O teste amostral de I/O é diagnóstico, não treinamento ou substituição da auditoria integral. A integração com `load_all` e o protocolo ainda não está implementada.
+
+## Etapa 9.4.1–9.4.2 — carregador NPY e teste amostral
+
+Módulo auxiliar `src/ciciot2023_data.py` criado na cópia de adaptação. O código fornecido para a célula de criação foi versionado em [scripts/ciciot2023_data.py](../scripts/ciciot2023_data.py) (blob Git `90b8ccdcafd380e3ec522961693804b438cbc1f8`); a identidade byte a byte do arquivo local com o publicado ainda deve ser conferida por hash.
+
+| Saída diagnóstica | Resultado observado |
+|---|---|
+| X | (21054202, 39), float64 |
+| y | (21054202,), uint8 |
+| IDs | (21054202,), int64 |
+| Flags de escrita X, y e IDs | False para os três |
+| Teste de finitude, rótulos em {0,1} e IDs crescentes nos primeiros e últimos 1.000 registros | PASS |
+| Código de saída do subprocesso | 0 |
+
+O carregador usa `np.load(..., mmap_mode='r', allow_pickle=False)`; a matriz completa não é materializada por esse carregador. O teste foi executado no Python do venv original como fallback de leitura, sem instalar dependências, e excluiu `Class`, `classe_original` e `_row_id` dos preditores. A leitura amostral não prova finitude/ordenação global nem viabilidade de treino; esses pontos dependem da auditoria anterior e de testes posteriores. O carregador não substitui a verificação SHA-256. Os scripts originais ainda não foram integrados/modificados. Próxima etapa: verificar contrato Pandas/ordem de atributos com lote pequeno e, antes de incorporar o carregador integral aos painéis, planejar uso de memória e divisão de dados.
