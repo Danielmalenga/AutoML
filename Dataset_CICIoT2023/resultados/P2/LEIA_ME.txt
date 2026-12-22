@@ -1,0 +1,11 @@
+P2 — comparação experimental
+Referência: commit 99f1f5bc557622489f230cbc7085106df0e23201.
+01: 168 linhas por fold; 02: 28 linhas agregadas. A coluna reproduzido conserva exatamente as strings dos arquivos CSV fornecidos. Campos vazios: métrica não publicada ou escore de execução com falha. ND nos relatórios. Não representam zero.
+Delta aproximado = reprodução menos original publicado arredondado; compatibilidade se refere à precisão publicada, não igualdade integral. Métricas originais por fold P1/P2: indisponíveis. P3 TPE: F1-macro e F1-macro a 0,5 em quatro casas, limiar em três; demais métricas por fold não publicadas.
+CSV 01/02/03 filtrado: UTF-8 BOM, separador vírgula e ponto decimal. Importe números como texto para evitar perda de dígitos no Excel.
+03 contém o subconjunto da fase do CSV reproduzido, com campos originais preservados como texto; não é cópia byte a byte do painel completo.
+Médias e DP: calculados dos folds válidos com precisão numérica Python; P3 TPE média macro e DP do campaign_summary.json.
+Fontes:
+Tabelas originais: ablação P2: https://github.com/zz4fap/automl-credit-card-fraud-benchmark/blob/99f1f5bc557622489f230cbc7085106df0e23201/article/tabelas_originais.tex
+Relatório de resultados: referências LGBM + ROS e SMOTE: https://github.com/zz4fap/automl-credit-card-fraud-benchmark/blob/99f1f5bc557622489f230cbc7085106df0e23201/docs/RESULTS_v1_7.md
+SHA-256 do anexo P1_P2_controlled.zip: 81f73e90f95ddbf117b598b23ea057af90face3323919560714058aade0a3478

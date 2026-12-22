@@ -1,0 +1,448 @@
+{
+  "study": "F1MACRO_v1_7",
+  "phase": "P3_optimizer_comparison",
+  "optimizer": "tpe",
+  "status": "COMPLETED",
+  "evaluation": "nested repeated stratified CV; exploratory because source data were previously used in R8 and v1.6",
+  "seed": 20261117,
+  "rows": 283726,
+  "positives": 473,
+  "outer_cv": {
+    "method": "RepeatedStratifiedKFold",
+    "n_splits": 3,
+    "n_repeats": 2
+  },
+  "inner_cv": {
+    "method": "RepeatedStratifiedKFold",
+    "n_splits": 3,
+    "n_repeats": 2
+  },
+  "optimizer_comparison_policy": "TPE and RandomSampler use identical conditional search space, folds, objective, seeds, and trial count; execute both into separate result folders.",
+  "samplers": [
+    "none",
+    "RandomOverSampler",
+    "SMOTE",
+    "ADASYN",
+    "BorderlineSMOTE",
+    "SMOTEENN",
+    "SMOTETomek"
+  ],
+  "classifier_choices": [
+    "LogisticRegression",
+    "LightGBM"
+  ],
+  "class_weight_options": [
+    null,
+    "balanced"
+  ],
+  "selection_objective": "Primary: for each inner-CV repeat, pool out-of-fold probabilities, choose threshold maximizing F1-macro on those OOF predictions; Optuna maximizes the mean repeat score. Freeze median inner-selected threshold and evaluate on outer fold. Secondary threshold aggregation: average probabilities across repeated OOF predictions, optimize one global threshold, and evaluate on the same outer fold for a predeclared comparison.",
+  "threshold_grid": [
+    0.05,
+    0.06,
+    0.07,
+    0.08,
+    0.09,
+    0.1,
+    0.11,
+    0.12,
+    0.13,
+    0.14,
+    0.15,
+    0.16,
+    0.17,
+    0.18,
+    0.19,
+    0.2,
+    0.21,
+    0.22,
+    0.23,
+    0.24,
+    0.25,
+    0.26,
+    0.27,
+    0.28,
+    0.29,
+    0.3,
+    0.31,
+    0.32,
+    0.33,
+    0.34,
+    0.35,
+    0.36,
+    0.37,
+    0.38,
+    0.39,
+    0.4,
+    0.41,
+    0.42,
+    0.43,
+    0.44,
+    0.45,
+    0.46,
+    0.47,
+    0.48,
+    0.49,
+    0.5,
+    0.51,
+    0.52,
+    0.53,
+    0.54,
+    0.55,
+    0.56,
+    0.57,
+    0.58,
+    0.59,
+    0.6,
+    0.61,
+    0.62,
+    0.63,
+    0.64,
+    0.65,
+    0.66,
+    0.67,
+    0.68,
+    0.69,
+    0.7,
+    0.71,
+    0.72,
+    0.73,
+    0.74,
+    0.75,
+    0.76,
+    0.77,
+    0.78,
+    0.79,
+    0.8,
+    0.81,
+    0.82,
+    0.83,
+    0.84,
+    0.85,
+    0.86,
+    0.87,
+    0.88,
+    0.89,
+    0.9,
+    0.91,
+    0.92,
+    0.93,
+    0.94,
+    0.95
+  ],
+  "planned_trials_per_outer_fold": 30,
+  "outer_folds": 6,
+  "outer_f1_macro_mean": 0.9316036157883253,
+  "outer_f1_macro_sd": 0.005835425504500359,
+  "outer_f1_macro_by_fold": [
+    0.9256846566732182,
+    0.9348309021621957,
+    0.9241232839587116,
+    0.9328864401828935,
+    0.9323265305187849,
+    0.9397698812341482
+  ],
+  "sampler_audit_events": 886,
+  "sampler_audit_all_train_only": true,
+  "fresh_independent_test_available": false,
+  "historical_exposure_note": "The source observations were used in R8 and v1.6. Nested outer folds protect against within-v1.7 tuning leakage but cannot create a historically untouched confirmatory set.",
+  "folds": [
+    {
+      "outer_fold": 1,
+      "outer_repeat": 1,
+      "sampler": "RandomOverSampler",
+      "sampler_parameters": {
+        "sampling_strategy": 0.08039806449323424
+      },
+      "classifier": "LightGBM",
+      "classifier_parameters": {
+        "n_estimators": 475,
+        "learning_rate": 0.050077127835481065,
+        "num_leaves": 15,
+        "min_child_samples": 77,
+        "reg_lambda": 1.0295822516674655,
+        "class_weight": null
+      },
+      "threshold": 0.565,
+      "inner_cv_best_f1_macro": 0.9305338518657399,
+      "inner_thresholds": [
+        0.56,
+        0.57
+      ],
+      "inner_repeat_scores": [
+        0.9277238574809779,
+        0.9333438462505019
+      ],
+      "outer_f1_macro": 0.9256846566732182,
+      "outer_f1_macro_fixed_0_5": 0.9247956831627977,
+      "pooled_oof_threshold": 0.63,
+      "inner_pooled_oof_f1_macro": 0.9304496581278041,
+      "outer_f1_macro_pooled_threshold": 0.9270653194267453,
+      "outer_f1_weighted": 0.9995089194878121,
+      "outer_f1_minority": 0.8516129032258065,
+      "outer_f1_minority_fixed_0_5": 0.8498402555910544,
+      "outer_average_precision": 0.8819007184121148,
+      "outer_roc_auc": 0.9943699723636691,
+      "outer_confusion_matrix": [
+        [
+          94398,
+          20
+        ],
+        [
+          26,
+          132
+        ]
+      ],
+      "train_rows": 189150,
+      "validation_rows": 94576,
+      "trials_completed": 30
+    },
+    {
+      "outer_fold": 2,
+      "outer_repeat": 1,
+      "sampler": "SMOTETomek",
+      "sampler_parameters": {
+        "sampling_strategy": 0.061123448817260916,
+        "k_neighbors": 4
+      },
+      "classifier": "LightGBM",
+      "classifier_parameters": {
+        "n_estimators": 405,
+        "learning_rate": 0.02963865157446653,
+        "num_leaves": 21,
+        "min_child_samples": 61,
+        "reg_lambda": 0.0007057904774991387,
+        "class_weight": null
+      },
+      "threshold": 0.79,
+      "inner_cv_best_f1_macro": 0.9270945637436685,
+      "inner_thresholds": [
+        0.88,
+        0.7
+      ],
+      "inner_repeat_scores": [
+        0.9242821370254444,
+        0.9299069904618926
+      ],
+      "outer_f1_macro": 0.9348309021621957,
+      "outer_f1_macro_fixed_0_5": 0.9183953143422152,
+      "pooled_oof_threshold": 0.82,
+      "inner_pooled_oof_f1_macro": 0.9284615591175195,
+      "outer_f1_macro_pooled_threshold": 0.9348309021621957,
+      "outer_f1_weighted": 0.9995830896796594,
+      "outer_f1_minority": 0.8698630136986302,
+      "outer_f1_minority_fixed_0_5": 0.8370607028753994,
+      "outer_average_precision": 0.8535977580441518,
+      "outer_roc_auc": 0.9825466791998125,
+      "outer_confusion_matrix": [
+        [
+          94410,
+          8
+        ],
+        [
+          30,
+          127
+        ]
+      ],
+      "train_rows": 189151,
+      "validation_rows": 94575,
+      "trials_completed": 30
+    },
+    {
+      "outer_fold": 3,
+      "outer_repeat": 1,
+      "sampler": "SMOTE",
+      "sampler_parameters": {
+        "sampling_strategy": 0.05718773960300202,
+        "k_neighbors": 6
+      },
+      "classifier": "LightGBM",
+      "classifier_parameters": {
+        "n_estimators": 378,
+        "learning_rate": 0.09037088106307241,
+        "num_leaves": 57,
+        "min_child_samples": 28,
+        "reg_lambda": 8.6114957695619,
+        "class_weight": "balanced"
+      },
+      "threshold": 0.905,
+      "inner_cv_best_f1_macro": 0.9332314112194026,
+      "inner_thresholds": [
+        0.91,
+        0.9
+      ],
+      "inner_repeat_scores": [
+        0.93562427840935,
+        0.9308385440294551
+      ],
+      "outer_f1_macro": 0.9241232839587116,
+      "outer_f1_macro_fixed_0_5": 0.8924526790163152,
+      "pooled_oof_threshold": 0.77,
+      "inner_pooled_oof_f1_macro": 0.93605063746019,
+      "outer_f1_macro_pooled_threshold": 0.919012179538499,
+      "outer_f1_weighted": 0.9995089914853397,
+      "outer_f1_minority": 0.8484848484848486,
+      "outer_f1_minority_fixed_0_5": 0.7852760736196319,
+      "outer_average_precision": 0.8283115828579732,
+      "outer_roc_auc": 0.9707242031478187,
+      "outer_confusion_matrix": [
+        [
+          94404,
+          13
+        ],
+        [
+          32,
+          126
+        ]
+      ],
+      "train_rows": 189151,
+      "validation_rows": 94575,
+      "trials_completed": 30
+    },
+    {
+      "outer_fold": 4,
+      "outer_repeat": 2,
+      "sampler": "none",
+      "sampler_parameters": {},
+      "classifier": "LightGBM",
+      "classifier_parameters": {
+        "n_estimators": 402,
+        "learning_rate": 0.0966303944671819,
+        "num_leaves": 33,
+        "min_child_samples": 62,
+        "reg_lambda": 0.01684024043287309,
+        "class_weight": "balanced"
+      },
+      "threshold": 0.915,
+      "inner_cv_best_f1_macro": 0.9347606078329045,
+      "inner_thresholds": [
+        0.93,
+        0.9
+      ],
+      "inner_repeat_scores": [
+        0.9358882035302176,
+        0.9336330121355912
+      ],
+      "outer_f1_macro": 0.9328864401828935,
+      "outer_f1_macro_fixed_0_5": 0.9289428582223092,
+      "pooled_oof_threshold": 0.49,
+      "inner_pooled_oof_f1_macro": 0.9347542456509068,
+      "outer_f1_macro_pooled_threshold": 0.9289428582223092,
+      "outer_f1_weighted": 0.9995699471698054,
+      "outer_f1_minority": 0.865979381443299,
+      "outer_f1_minority_fixed_0_5": 0.8581081081081081,
+      "outer_average_precision": 0.8495350887208991,
+      "outer_roc_auc": 0.9698130666460026,
+      "outer_confusion_matrix": [
+        [
+          94411,
+          7
+        ],
+        [
+          32,
+          126
+        ]
+      ],
+      "train_rows": 189150,
+      "validation_rows": 94576,
+      "trials_completed": 30
+    },
+    {
+      "outer_fold": 5,
+      "outer_repeat": 2,
+      "sampler": "RandomOverSampler",
+      "sampler_parameters": {
+        "sampling_strategy": 0.11751809704304746
+      },
+      "classifier": "LightGBM",
+      "classifier_parameters": {
+        "n_estimators": 489,
+        "learning_rate": 0.11658266261260991,
+        "num_leaves": 50,
+        "min_child_samples": 54,
+        "reg_lambda": 29.678131608113343,
+        "class_weight": null
+      },
+      "threshold": 0.595,
+      "inner_cv_best_f1_macro": 0.9316162655863998,
+      "inner_thresholds": [
+        0.68,
+        0.51
+      ],
+      "inner_repeat_scores": [
+        0.9328326049084698,
+        0.9303999262643298
+      ],
+      "outer_f1_macro": 0.9323265305187849,
+      "outer_f1_macro_fixed_0_5": 0.9346793526895946,
+      "pooled_oof_threshold": 0.38,
+      "inner_pooled_oof_f1_macro": 0.9330044648577955,
+      "outer_f1_macro_pooled_threshold": 0.9351126897442663,
+      "outer_f1_weighted": 0.9995642155962806,
+      "outer_f1_minority": 0.8648648648648649,
+      "outer_f1_minority_fixed_0_5": 0.8695652173913044,
+      "outer_average_precision": 0.8560503691721224,
+      "outer_roc_auc": 0.984946800465689,
+      "outer_confusion_matrix": [
+        [
+          94407,
+          11
+        ],
+        [
+          29,
+          128
+        ]
+      ],
+      "train_rows": 189151,
+      "validation_rows": 94575,
+      "trials_completed": 30
+    },
+    {
+      "outer_fold": 6,
+      "outer_repeat": 2,
+      "sampler": "none",
+      "sampler_parameters": {},
+      "classifier": "LightGBM",
+      "classifier_parameters": {
+        "n_estimators": 433,
+        "learning_rate": 0.06979515031039894,
+        "num_leaves": 34,
+        "min_child_samples": 66,
+        "reg_lambda": 0.887973645962694,
+        "class_weight": "balanced"
+      },
+      "threshold": 0.835,
+      "inner_cv_best_f1_macro": 0.9293276119049694,
+      "inner_thresholds": [
+        0.87,
+        0.8
+      ],
+      "inner_repeat_scores": [
+        0.9270205091461197,
+        0.9316347146638191
+      ],
+      "outer_f1_macro": 0.9397698812341482,
+      "outer_f1_macro_fixed_0_5": 0.9376124779216073,
+      "pooled_oof_threshold": 0.89,
+      "inner_pooled_oof_f1_macro": 0.9336330126752892,
+      "outer_f1_macro_pooled_threshold": 0.9354421150843981,
+      "outer_f1_weighted": 0.9996140510718149,
+      "outer_f1_minority": 0.8797250859106529,
+      "outer_f1_minority_fixed_0_5": 0.8754208754208755,
+      "outer_average_precision": 0.8614261840249469,
+      "outer_roc_auc": 0.9776441514568484,
+      "outer_confusion_matrix": [
+        [
+          94412,
+          5
+        ],
+        [
+          30,
+          128
+        ]
+      ],
+      "train_rows": 189151,
+      "validation_rows": 94575,
+      "trials_completed": 30
+    }
+  ]
+}

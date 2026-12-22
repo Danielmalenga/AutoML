@@ -7,11 +7,15 @@ O protocolo original utiliza seis folds externos (3 × 2 repetições) e seis fo
 
 ## Fases
 
+- P0: preparação, proveniência, congelamento e auditoria dos dados/splits, compromisso de protocolo e preflight.
 - P1: modelos de referência.
 - P2: balanceamento e pesos de classe.
 - P3: Optuna TPE e RandomSampler; mesmos folds, espaço de busca e orçamento no mesmo dataset.
 - P4: comparação de ferramentas AutoML.
 - P5: robustez temporal.
+- P6: integração e verificação global (resultados e falhas, efeitos pareados, recursos e limitações).
+
+O [roteiro detalhado](reproducao_v1_7.md) registra os comandos originais e critérios por etapa. A ordem efetiva no script fixado coloca P5 antes de P4. O resultado de 80/20 + CV=3 do pipeline anterior da dissertação não deve ser confundido com a nested CV repetida aqui.
 
 ## Adaptação CICIoT2023 — decisões ainda a validar
 
@@ -26,4 +30,4 @@ O protocolo original utiliza seis folds externos (3 × 2 repetições) e seis fo
 
 ## Estado
 
-A adaptação é um plano de trabalho. Até 22/12/2026 não foi validada por treinamento integral do CICIoT2023 neste novo protocolo.
+Ver [plano detalhado de adaptação e política de armazenamento](adaptacao_ciciot2023.md). A adaptação é um plano de trabalho. Até 22/12/2026 não foi validada por treinamento integral do CICIoT2023 neste novo protocolo.

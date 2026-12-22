@@ -1,0 +1,11 @@
+P3_TPE — comparação experimental
+Referência: commit 99f1f5bc557622489f230cbc7085106df0e23201.
+01: 6 linhas por fold; 02: 1 linhas agregadas. A coluna reproduzido conserva exatamente as strings dos arquivos CSV fornecidos. Campos vazios: métrica não publicada ou escore de execução com falha. ND nos relatórios. Não representam zero.
+Delta aproximado = reprodução menos original publicado arredondado; compatibilidade se refere à precisão publicada, não igualdade integral. Métricas originais por fold P1/P2: indisponíveis. P3 TPE: F1-macro e F1-macro a 0,5 em quatro casas, limiar em três; demais métricas por fold não publicadas.
+CSV 01/02/03 filtrado: UTF-8 BOM, separador vírgula e ponto decimal. Importe números como texto para evitar perda de dígitos no Excel.
+03 e 04 são os arquivos reproduzidos copiados sem alterações do ZIP fornecido.
+Médias e DP: calculados dos folds válidos com precisão numérica Python; P3 TPE média macro e DP do campaign_summary.json.
+Fontes:
+Tabelas originais: folds externos P3 TPE: https://github.com/zz4fap/automl-credit-card-fraud-benchmark/blob/99f1f5bc557622489f230cbc7085106df0e23201/article/tabelas_originais.tex
+Relatório de resultados: agregados P3 TPE: https://github.com/zz4fap/automl-credit-card-fraud-benchmark/blob/99f1f5bc557622489f230cbc7085106df0e23201/docs/RESULTS_v1_7.md
+SHA-256 do anexo P3_TPE.zip: 06df2cd459b5b579ef63d0b2b403ff124f84b0bbec5c574c46eeb93f0bfc4738

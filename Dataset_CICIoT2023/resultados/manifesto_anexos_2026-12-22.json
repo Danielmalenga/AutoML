@@ -1,0 +1,87 @@
+{
+  "descricao": "Inventário dos três ZIPs de comparação entregues em 22/12/2026. Os membros foram copiados sem alterações de conteúdo; estes hashes identificam os anexos recebidos, não substituem os hashes dos ZIPs de campanha citados em LEIA_ME.txt.",
+  "data": "2026-12-22",
+  "dataset": "Credit Card Fraud (reprodução original)",
+  "commit_referencia": "99f1f5bc557622489f230cbc7085106df0e23201",
+  "pacotes": [
+    {
+      "fase": "P1",
+      "arquivo_recebido": "Dados_Comparacao_P1(1).zip",
+      "sha256": "3c04be953111e3ca95a10c8c3baedf436503355ae9fe9e749bc67f5b84fdef02",
+      "linhas_fold_a_fold": 18,
+      "linhas_agregadas": 3,
+      "arquivos": [
+        {
+          "caminho": "P1/01_P1_Comparacao_fold_a_fold.csv",
+          "sha256": "75524ad8540a9cc84a8654002a56d88a003a129f820a5f3e1869b3384f1794c9"
+        },
+        {
+          "caminho": "P1/02_P1_Comparacao_agregada.csv",
+          "sha256": "4ec4fd99d566de894a96fd0c8275b041211890bd2373d4cd21c4ac5ccc4ed9b4"
+        },
+        {
+          "caminho": "P1/03_P1_arm_outer_scores_filtrado.csv",
+          "sha256": "4c5e66b7e81ee0fce8bccc451de45a80d7b30301d8b472143d2730fc3300a746"
+        },
+        {
+          "caminho": "P1/LEIA_ME.txt",
+          "sha256": "f3b3c4128e0942483aa1c30d0ea82dc2461d43092eb87f826b746570fe49d615"
+        }
+      ]
+    },
+    {
+      "fase": "P2",
+      "arquivo_recebido": "Dados_Comparacao_P2(1).zip",
+      "sha256": "ea273bded062ccdfe996a1bd21cf03406e34e480bedf11554674c470601e217a",
+      "linhas_fold_a_fold": 168,
+      "linhas_agregadas": 28,
+      "arquivos": [
+        {
+          "caminho": "P2/01_P2_Comparacao_fold_a_fold.csv",
+          "sha256": "78da646158945757306f514ba1294716af07aa74f06ecccb7f7e7e027c3e40e3"
+        },
+        {
+          "caminho": "P2/02_P2_Comparacao_agregada.csv",
+          "sha256": "c5fccc5f5c2825a5ef43adf91995957447ba85c8d0928a288e93b26c2da63def"
+        },
+        {
+          "caminho": "P2/03_P2_arm_outer_scores_filtrado.csv",
+          "sha256": "a5de814432b7973ebcbfcc38cdc0473bf3e7b27997384702c759155dac3d8582"
+        },
+        {
+          "caminho": "P2/LEIA_ME.txt",
+          "sha256": "e3e8538a198e83cbd92029de761c643c6e308ed93d3d1adc905fb7afec195ff4"
+        }
+      ]
+    },
+    {
+      "fase": "P3_TPE",
+      "arquivo_recebido": "Dados_Comparacao_P3_TPE(1).zip",
+      "sha256": "325dc05562bee2d5f2b06e9302cb06a1382a80d97197b4a4566a143167eace54",
+      "linhas_fold_a_fold": 6,
+      "linhas_agregadas": 1,
+      "arquivos": [
+        {
+          "caminho": "P3_TPE/01_P3_TPE_Comparacao_fold_a_fold.csv",
+          "sha256": "692107c1b1924547cae4ce6e6e50855ccae1cf28ac7394951ac967278f0c6de5"
+        },
+        {
+          "caminho": "P3_TPE/02_P3_TPE_Comparacao_agregada.csv",
+          "sha256": "dc2d5bc8398c53b93aaf95d0c38342bccc1d0dbf202dbd7beab88e99a8955cef"
+        },
+        {
+          "caminho": "P3_TPE/03_P3_TPE_nested_outer_folds.csv",
+          "sha256": "e0085aa6c12c85e648528107ef2effdbd61f1bfd89bc7a7903e11478f2963c84"
+        },
+        {
+          "caminho": "P3_TPE/04_P3_TPE_campaign_summary.json",
+          "sha256": "b5842d305ede5fcc0d0b27d1d3fbc713bed91b8f9925b80d36dd15474fbba6fb"
+        },
+        {
+          "caminho": "P3_TPE/LEIA_ME.txt",
+          "sha256": "e10236d7b65b5e3a2201079f298d287d29762655503d2c5dbb04c1894362727d"
+        }
+      ]
+    }
+  ]
+}
