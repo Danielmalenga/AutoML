@@ -38,3 +38,9 @@ Conforme saídas do terminal fornecidas pelo pesquisador, o WSL2 tinha 8 CPUs, 1
 | traitlets | 5.16.1 |
 
 `python -m pip check`: `No broken requirements found.` A resolução de Python e Jupyter apontou para os executáveis do venv dedicado. Isso confirma a disponibilidade das ferramentas, não o funcionamento da conexão Colab. Como Notebook 7 usa Jupyter Server, a próxima etapa utilizará opções `ServerApp`, escuta somente em loopback, origem Colab explicitamente autorizada, autenticação preservada e portas 8891 (Credit Card Fraud) e 8892 (CICIoT2023). Não publicar URLs contendo tokens. Nenhum novo treinamento foi iniciado nesta etapa.
+
+## Arquitetura planejada: Colab, Jupyter local e Docker
+
+![Arquitetura planejada: duas máquinas Colab conectadas às portas 8891 e 8892 no WSL2, com Docker Engine e recursos compartilhados; campanha original preservada.](arquitetura_colab_wsl2_docker.webp)
+
+*Figura fornecida pelo pesquisador em 22/12/2026. Representa a arquitetura proposta; não comprova por si só que as conexões foram estabelecidas.*
