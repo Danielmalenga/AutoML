@@ -61,3 +61,5 @@ As extensões Notebook, JupyterLab e jupyter_server_terminals foram carregadas. 
 As células diagnósticas de ambos os notebooks retornaram Python 3.10.12 do venv dedicado, kernel Linux 6.18.33.2-microsoft-standard-WSL2, arquitetura x86_64 e Docker 29.10.2. Cada célula apresentou seu respectivo diretório experimental, e ambas listaram o mesmo container de controle da campanha original em execução havia 13 horas. CPU: 8 processadores; RAM: 15 GiB totais, 13 GiB disponíveis; swap: 4 GiB sem uso no instante das medições.
 
 Validação concluída: conexões dos dois notebooks, execução local, acesso ao Docker, diretórios distintos e presença do container original ativo no momento observado. O progresso e a conclusão do P3_Random não foram medidos nesta verificação. O venv e o Docker são compartilhados; nenhum novo treinamento foi iniciado. A renovação dos tokens foi recomendada, mas não confirmada; nenhum token, hostname privado ou caminho absoluto pessoal foi publicado.
+
+[Registro completo e checklist 6/6 (22/12/2026)](validacao_conexao_colab_wsl2_2026-12-22.md).
