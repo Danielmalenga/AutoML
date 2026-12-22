@@ -1,0 +1,4 @@
+fold,metodo_balanceamento,classificador,limiar,f1_macro,estado
+1,RandomOverSampler,LightGBM,0.64,0.93367,concluido
+2,SMOTETomek,LightGBM,0.81,0.93483,concluido
+3,SMOTE,LightGBM,0.60,0.91045,concluido
