@@ -23,7 +23,7 @@ Reproduzir o benchmark AutoML Credit Card Fraud v1.7 e estudar a aplicação de 
 | P4 e P5 originais | Pendentes |
 | Base CICIoT2023 definitiva | Recuperada, salva no Google Drive e validada por SHA-256 |
 | Transferência da base ao WSL2 | Concluída; SHA-256 da matriz confirmado (`OK`) |
-| Conexão dos notebooks ao WSL2 | Pendente de confirmação |
+| Conexão dos notebooks ao WSL2 | Concluída; execução de células e acesso ao Docker confirmados em ambos |
 | Adaptação e treinamento CICIoT2023 | Planejados; não executados neste registro |
 
 ## Organização
