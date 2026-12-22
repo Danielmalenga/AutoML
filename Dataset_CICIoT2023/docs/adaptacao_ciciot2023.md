@@ -119,3 +119,20 @@ Teste diagnóstico realizado sobre os primeiros e últimos 1.000 registros usand
 - A classe positiva para detecção continua Malicious=1; a classe minoritária é Benign=0. Reportar F1 de ambas, Macro-F1 como objetivo, Weighted-F1 e métricas binárias de precisão/recall/AP/ROC-AUC com classe positiva explícita. As ocorrências de `pos_label=1`, `fraud` e `minority` devem ser auditadas antes de alterar scripts/verificadores.
 - A razão global minoria/maioria é 1.092.971/19.961.231 = 0,0547546892 (5,47547%). P2 mantém proposta de proporção 0,10; em P3 propõe-se alterar o intervalo de busca log de [0,03; 0,30] para [0,06; 0,30], igual para TPE e Random. Essa mudança é proposta, não aprovada/congelada. Confirmar validade com contagens dos folds de treino antes do compromisso experimental; a razão válida não garante que ADASYN/SMOTE ou operações de limpeza tenham sucesso sob todos os dados e limites computacionais.
 - Manter os 21.054.202 registros na base final; não reduzir precisão, folds, trials ou dataset sem decisão expressa e registro. Nenhum treino novo foi realizado.
+
+## Etapa 9.5.1 — auditoria de métricas e reamostragem
+
+`git grep -n -E` no clone de adaptação confirmou os seguintes pontos do commit original (saída fornecida pelo pesquisador):
+
+| Arquivo/linhas | Achado | Ajuste proposto |
+|---|---|---|
+| `campaign_v17_joint.py:43` | `suggest_float('sampling_strategy',.03,.30,log=True)` | Alterar para [0,06; 0,30], sujeito à aprovação e auditoria dos folds |
+| `campaign_v17_joint.py:64–70` | Seis samplers com razão float | Preservar métodos e parâmetros; validar razão no treino |
+| `campaign_v17_joint.py:168–169` | `outer_f1_minority` e limiar fixo usam `pos_label=1` | Minoria Benign passa a `pos_label=0`; reportar também F1 Malicious e Benign |
+| `freeze_splits.py:53–75`, `audit_splits.py:13–51` | Somatórios de classe 1 identificados como fraudes | Registrar contagens Malicious e Benign, manter auditoria por ID; separar P5 |
+| `run_controlled_panel.py:48,77–78,104` | Contagem reamostrada e F1 da classe 1 rotulados fraude; P2 razão 0,10 | Corrigir semântica dos campos; manter razão fixa e reportar minoria 0 |
+| `run_automl_panel.py:85–86`, `run_temporal_panel.py:45–46,49` | F1/contagens da classe 1 rotulados fraude | Reportar classe Malicious=1 e Benign=0, preservar API de probabilidades positiva 1; P5 depende de cronologia real |
+| `render_article_results.py:22,30,41`, `summarize_v17.py:22` | F1 da minoria exibido como F1 da fraude | Separar F1 benign/malicious; corrigir resumo, renderização e verificadores associados |
+| `config/protocol.json:17,21–22,116` | Métricas específicas de fraude e razão P2 0,10 | Novo protocolo documentará codificação e nomenclatura; preservar valor fixo |
+
+Não substituir globalmente `pos_label=1` por 0: classe positiva Malicious=1 e minoritária Benign=0 são conceitos distintos. O objetivo Macro-F1 não muda. As correções propostas devem ser aplicadas somente à cópia da Máquina 2, com atualização coerente dos produtores, consumidores e verificadores dos resultados. A alteração do intervalo de busca P3 aguarda confirmação do pesquisador; nenhum código de campanha foi modificado neste passo.
