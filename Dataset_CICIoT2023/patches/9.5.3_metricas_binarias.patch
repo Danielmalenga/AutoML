@@ -1,0 +1,291 @@
+diff --git a/src/campaign_v17_joint.py b/src/campaign_v17_joint.py
+index 9690450..c0f9b0b 100644
+--- a/src/campaign_v17_joint.py
++++ b/src/campaign_v17_joint.py
+@@ -18,6 +18,7 @@ from sklearn.metrics import (average_precision_score, confusion_matrix, f1_score
+     precision_score, recall_score, roc_auc_score)
+ from sklearn.model_selection import RepeatedStratifiedKFold, StratifiedKFold
+ from sklearn.preprocessing import StandardScaler
++from ciciot2023_metrics import class_metrics
+ 
+ SEED=20261117
+ SAMPLERS=['none','RandomOverSampler','SMOTE','ADASYN','BorderlineSMOTE','SMOTEENN','SMOTETomek']
+@@ -157,6 +158,7 @@ def evaluate_nested(data_dir,out_dir,trials=30,timeout=0,outer_splits=3,outer_re
+         outer_repeat=(oi-1)//outer_splits
+         p,_=fit_predict(X,y,tr,va,sn,sp,mn,mp,SEED+50000+oi,local_events,f'outer{oi}/final')
+         pred=(p>=threshold).astype(int); pred_pooled=(p>=pooled_threshold).astype(int); pred05=(p>=.5).astype(int)
++        cm=confusion_matrix(yva,pred,labels=[0,1]).tolist()
+         row={'outer_fold':oi,'outer_repeat':outer_repeat+1,'sampler':sn,'sampler_parameters':sp,
+              'classifier':mn,'classifier_parameters':mp,'threshold':threshold,
+              'inner_cv_best_f1_macro':best.value,'inner_thresholds':thresholds,'inner_repeat_scores':inner_scores,
+@@ -165,11 +167,10 @@ def evaluate_nested(data_dir,out_dir,trials=30,timeout=0,outer_splits=3,outer_re
+              'pooled_oof_threshold':pooled_threshold,'inner_pooled_oof_f1_macro':pooled_inner_score,
+              'outer_f1_macro_pooled_threshold':float(f1_score(yva,pred_pooled,average='macro',zero_division=0)),
+              'outer_f1_weighted':float(f1_score(yva,pred,average='weighted',zero_division=0)),
+-             'outer_f1_minority':float(f1_score(yva,pred,pos_label=1,zero_division=0)),
+-             'outer_f1_minority_fixed_0_5':float(f1_score(yva,pred05,pos_label=1,zero_division=0)),
++             **class_metrics(cm, confusion_matrix(yva,pred05,labels=[0,1]).tolist()),
+              'outer_average_precision':float(average_precision_score(yva,p)),
+              'outer_roc_auc':float(roc_auc_score(yva,p)),
+-             'outer_confusion_matrix':confusion_matrix(yva,pred,labels=[0,1]).tolist(),
++             'outer_confusion_matrix':cm,
+              'train_rows':len(tr),'validation_rows':len(va),'trials_completed':len(study.trials),
+              'trial_summaries':[{'number':t.number,'value':t.value,'params':t.params,'state':t.state.name} for t in study.trials]}
+         outer_records.append(row)
+diff --git a/src/ciciot2023_metrics.py b/src/ciciot2023_metrics.py
+new file mode 100644
+index 0000000..bbbf736
+--- /dev/null
++++ b/src/ciciot2023_metrics.py
+@@ -0,0 +1,59 @@
++"""Class-specific metrics for CICIoT2023: 0=Benign, 1=Malicious."""
++import json
++import math
++
++CLASSES = ("benign", "malicious")
++CLASS_METRIC_FIELDS = tuple(
++    "outer_" + metric + "_" + label + suffix
++    for suffix in ("", "_fixed_0_5")
++    for label in CLASSES
++    for metric in ("f1", "precision", "recall")
++) + ("outer_f1_minority", "outer_f1_minority_fixed_0_5")
++
++
++def _matrix(value):
++    if isinstance(value, str):
++        value = json.loads(value)
++    if len(value) != 2 or any(len(row) != 2 for row in value):
++        raise ValueError("expected 2x2 confusion matrix ordered [0, 1]")
++    if any(not math.isfinite(float(x)) or float(x) < 0 or int(x) != float(x)
++           for row in value for x in row):
++        raise ValueError("invalid confusion matrix counts")
++    cm = [[int(x) for x in row] for row in value]
++    if any(sum(row) == 0 for row in cm):
++        raise ValueError("both true classes must have support")
++    return cm
++
++
++def class_metrics(cm, cm05):
++    """Derive exact count-based class metrics; no fitting or threshold changes."""
++    result = {}
++    cm, cm05 = _matrix(cm), _matrix(cm05)
++    if [sum(r) for r in cm] != [sum(r) for r in cm05]:
++        raise ValueError("true class support differs between thresholds")
++    for matrix, suffix in ((cm, ""), (cm05, "_fixed_0_5")):
++        for i, label in enumerate(CLASSES):
++            tp = matrix[i][i]
++            fp = matrix[1-i][i]
++            fn = matrix[i][1-i]
++            precision = tp / (tp + fp) if tp + fp else 0.0
++            recall = tp / (tp + fn) if tp + fn else 0.0
++            f1 = 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 0.0
++            for name, val in (("f1", f1), ("precision", precision), ("recall", recall)):
++                result["outer_" + name + "_" + label + suffix] = val
++        result["outer_f1_minority" + suffix] = result["outer_f1_benign" + suffix]
++    result["outer_confusion_matrix_fixed_0_5"] = cm05
++    return result
++
++
++def validate_class_metrics(record, cm_key="confusion_matrix", macro_key="outer_f1_macro"):
++    """Fail closed if saved class metrics disagree with the saved matrices."""
++    expected = class_metrics(record[cm_key], record["outer_confusion_matrix_fixed_0_5"])
++    for key in CLASS_METRIC_FIELDS:
++        if not math.isclose(float(record[key]), expected[key], rel_tol=1e-9, abs_tol=1e-12):
++            raise ValueError("invalid or missing class metric: " + key)
++    for suffix in ("", "_fixed_0_5"):
++        macro = (expected["outer_f1_benign" + suffix] +
++                 expected["outer_f1_malicious" + suffix]) / 2
++        if not math.isclose(float(record[macro_key + suffix]), macro, rel_tol=1e-9, abs_tol=1e-12):
++            raise ValueError("macro-F1 inconsistent with class metrics: " + macro_key + suffix)
+diff --git a/src/render_article_results.py b/src/render_article_results.py
+index 0a01340..25268cc 100644
+--- a/src/render_article_results.py
++++ b/src/render_article_results.py
+@@ -19,7 +19,7 @@ configs += ['\\bottomrule','\\end{tabular}','\\end{table}']
+ tex=['\\begin{table}[ht]\\centering\\small\\setlength{\\tabcolsep}{3pt}','\\caption{Seleção e avaliação externa por fold aninhado. F1-macro externo é a métrica principal; a última coluna compara a regra de limiar global.}','\\label{tab:nested}','\\begin{tabularx}{\\textwidth}{r X X c c c c}','\\toprule Fold & Sampler & Classificador & \\shortstack{Limiar\\\\mediano} & \\shortstack{F1\\\\interno} & \\shortstack{F1\\\\externo} & \\shortstack{F1 limiar\\\\global} \\\\','\\midrule']
+ for f in folds:
+     tex.append(f"{f['outer_fold']} & {f['sampler']} & {f['classifier']} & {fmt(f['threshold'])} & {fmt(f['inner_cv_best_f1_macro'])} & {fmt(f['outer_f1_macro'])} & {fmt(f['outer_f1_macro_pooled_threshold'])} \\\\")
+-macro=[f['outer_f1_macro'] for f in folds]; weighted=[f['outer_f1_weighted'] for f in folds]; minority=[f['outer_f1_minority'] for f in folds]
++macro=[f['outer_f1_macro'] for f in folds]; weighted=[f['outer_f1_weighted'] for f in folds]; benign=[f['outer_f1_benign'] for f in folds]; malicious=[f['outer_f1_malicious'] for f in folds]
+ tex += ['\\bottomrule','\\end{tabularx}','\\end{table}',
+  '\\begin{table}[ht]\\centering\\small',
+  '\\caption{Resumo das métricas externas por fold (média e desvio-padrão).}',
+@@ -27,7 +27,8 @@ tex += ['\\bottomrule','\\end{tabularx}','\\end{table}',
+  '\\begin{tabular}{lcc}\\toprule Métrica & Média & DP \\\\ \\midrule',
+  f"F1-macro & {fmt(statistics.mean(macro))} & {fmt(statistics.stdev(macro))} \\\\",
+  f"F1-weighted & {fmt(statistics.mean(weighted))} & {fmt(statistics.stdev(weighted))} \\\\",
+- f"F1 fraude & {fmt(statistics.mean(minority))} & {fmt(statistics.stdev(minority))} \\\\",
++ f"F1 Benign (minoria) & {fmt(statistics.mean(benign))} & {fmt(statistics.stdev(benign))} \\\\",
++ f"F1 Malicious & {fmt(statistics.mean(malicious))} & {fmt(statistics.stdev(malicious))} \\\\",
+  f"AP & {fmt(statistics.mean([f['outer_average_precision'] for f in folds]))} & {fmt(statistics.stdev([f['outer_average_precision'] for f in folds]))} \\\\",
+  f"ROC-AUC & {fmt(statistics.mean([f['outer_roc_auc'] for f in folds]))} & {fmt(statistics.stdev([f['outer_roc_auc'] for f in folds]))} \\\\",
+  '\\bottomrule\\end{tabular}\\end{table}',
+@@ -38,7 +39,7 @@ for f in folds:
+  tn,fp=f['outer_confusion_matrix'][0]; fn,tp=f['outer_confusion_matrix'][1]
+  tex.append(f"{f['outer_fold']} & {tn} & {fp} & {fn} & {tp} \\\\")
+ tex += ['\\bottomrule\\end{tabular}\\end{table}',
+- f"A média do F1-macro externo foi {fmt(statistics.mean(macro))} (DP={fmt(statistics.stdev(macro))}); F1-weighted médio={fmt(statistics.mean(weighted))}; F1 da fraude médio={fmt(statistics.mean(minority))}. O desvio-padrão descreve a variação entre seis folds externos sobrepostos, não um intervalo de confiança independente.",
++ f"A média do F1-macro externo foi {fmt(statistics.mean(macro))} (DP={fmt(statistics.stdev(macro))}); F1-weighted médio={fmt(statistics.mean(weighted))}; F1 Benign médio={fmt(statistics.mean(benign))}; F1 Malicious médio={fmt(statistics.mean(malicious))}. O desvio-padrão descreve a variação entre seis folds externos sobrepostos, não um intervalo de confiança independente.",
+  f"A auditoria registrou {s['sampler_audit_events']} ajustes de sampler; todos receberam exatamente os IDs de treino previstos e nenhum ID de validação. A campanha completou {sum(f['trials_completed'] for f in folds)} trials Optuna em {len(folds)} estudos externos."]
+ (out/'article_results.tex').write_text('\n'.join(tex)+'\n')
+ (out/'article_results.tex').write_text((out/'article_results.tex').read_text()+'\\input{../results/article_best_configurations.tex}\n')
+diff --git a/src/run_automl_panel.py b/src/run_automl_panel.py
+index ea81c58..117ce12 100644
+--- a/src/run_automl_panel.py
++++ b/src/run_automl_panel.py
+@@ -6,6 +6,7 @@ import pandas as pd
+ from sklearn.model_selection import RepeatedStratifiedKFold
+ from sklearn.metrics import average_precision_score,roc_auc_score,f1_score,confusion_matrix
+ from campaign_v17_joint import load_all,SEED,THRESHOLDS
++from ciciot2023_metrics import class_metrics
+ from audit_splits import verify as verify_splits
+ ROOT=Path(__file__).resolve().parents[1]
+ TOOLS=['autogluon','flaml','tpot','pycaret','h2o','lazypredict','autosklearn','autopytorch']
+@@ -82,8 +83,7 @@ def evaluate_tool(tool,X,y,outer,timeout_per_fold=900):
+              'inner_f1_macro':inner_scores,'outer_f1_macro':float(f1_score(yv,pred,average='macro',zero_division=0)),
+              'outer_f1_macro_fixed_0_5':float(f1_score(yv,pred05,average='macro',zero_division=0)),
+              'outer_f1_weighted':float(f1_score(yv,pred,average='weighted',zero_division=0)),
+-             'outer_f1_fraud':float(f1_score(yv,pred,pos_label=1,zero_division=0)),
+-             'outer_f1_fraud_fixed_0_5':float(f1_score(yv,pred05,pos_label=1,zero_division=0)),
++             **class_metrics(cm, confusion_matrix(yv,pred05,labels=[0,1]).tolist()),
+              'outer_ap':float(average_precision_score(yv,p)),'outer_roc_auc':float(roc_auc_score(yv,p)),
+              'confusion_matrix':cm,'outer_rows':len(va)}
+         out.append(row)
+diff --git a/src/run_controlled_panel.py b/src/run_controlled_panel.py
+index ebd3c37..73e6387 100644
+--- a/src/run_controlled_panel.py
++++ b/src/run_controlled_panel.py
+@@ -10,6 +10,7 @@ from sklearn.dummy import DummyClassifier
+ from sklearn.metrics import f1_score,average_precision_score,roc_auc_score,confusion_matrix
+ from lightgbm import LGBMClassifier
+ from campaign_v17_joint import load_all,SEED,THRESHOLDS,sampler_obj,digest
++from ciciot2023_metrics import class_metrics
+ from audit_splits import verify as verify_splits
+ ROOT=Path(__file__).resolve().parents[1]
+ class ArmTimeout(TimeoutError): pass
+@@ -74,8 +75,7 @@ def run_arm(X,y,arm,outer_splitter,outdir):
+                 'outer_f1_macro':float(f1_score(yv,pred,average='macro',zero_division=0)),
+                 'outer_f1_macro_fixed_0_5':float(f1_score(yv,pred05,average='macro',zero_division=0)),
+                 'outer_f1_weighted':float(f1_score(yv,pred,average='weighted',zero_division=0)),
+-                'outer_f1_fraud':float(f1_score(yv,pred,pos_label=1,zero_division=0)),
+-                'outer_f1_fraud_fixed_0_5':float(f1_score(yv,pred05,pos_label=1,zero_division=0)),
++                **class_metrics(cm, confusion_matrix(yv,pred05,labels=[0,1]).tolist()),
+                 'outer_ap':float(average_precision_score(yv,pp)),'outer_roc_auc':float(roc_auc_score(yv,pp)),
+                 'confusion_matrix':cm,'elapsed_seconds':time.monotonic()-start}
+             predictions.extend({'arm_id':arm['arm_id'],'row_id':int(rid),'outer_fold':oi,'y_true':int(yy),'probability':float(prob),'threshold':frozen,'y_pred':int(pr)} for rid,yy,prob,pr in zip(Xv.index,yv,pp,pred))
+diff --git a/src/run_temporal_panel.py b/src/run_temporal_panel.py
+index 81f00ed..c2380d4 100644
+--- a/src/run_temporal_panel.py
++++ b/src/run_temporal_panel.py
+@@ -5,6 +5,7 @@ import numpy as np
+ import pandas as pd
+ from sklearn.metrics import f1_score,average_precision_score,roc_auc_score,confusion_matrix
+ from campaign_v17_joint import load_all,THRESHOLDS
++from ciciot2023_metrics import class_metrics
+ from freeze_splits import forward_windows
+ from run_controlled_panel import fit_predict,threshold
+ from audit_splits import verify as verify_splits
+@@ -42,8 +43,7 @@ def main():
+                 rec={'arm_id':arm['arm_id'],'window':wi,'status':'success','threshold':threshold_value,'inner_macro_f1':inner_score,
+                     'outer_macro_f1':float(f1_score(yv,pred,average='macro',zero_division=0)),
+                     'outer_macro_f1_fixed_0_5':float(f1_score(yv,pred05,average='macro',zero_division=0)),
+-                    'outer_f1_fraud':float(f1_score(yv,pred,pos_label=1,zero_division=0)),
+-                    'outer_f1_fraud_fixed_0_5':float(f1_score(yv,pred05,pos_label=1,zero_division=0)),
++                    **class_metrics(cm, confusion_matrix(yv,pred05,labels=[0,1]).tolist()),
+                     'outer_ap':float(average_precision_score(yv,p)),'outer_roc_auc':float(roc_auc_score(yv,p)),
+                     'confusion_matrix':cm,'train_rows':len(tr),'validation_rows':len(va),
+                     'train_fraud':int(yt.sum()),'validation_fraud':int(yv.sum()),
+diff --git a/src/summarize_v17.py b/src/summarize_v17.py
+index fa903fb..fed6660 100644
+--- a/src/summarize_v17.py
++++ b/src/summarize_v17.py
+@@ -4,11 +4,15 @@ import json,statistics
+ import pandas as pd
+ from verify_v17_results import verify
+ from protocol_lock import ROOT
++from ciciot2023_metrics import CLASS_METRIC_FIELDS
+ 
+ def mean_sd(values):
+     vals=[float(v) for v in values if pd.notna(v)]
+     return {'n':len(vals),'mean':statistics.mean(vals) if vals else None,'sd':statistics.stdev(vals) if len(vals)>1 else None}
+ 
++def summarize_classes(rows):
++    return {key:mean_sd([r[key] for r in rows]) for key in CLASS_METRIC_FIELDS}
++
+ def main():
+     audit=verify()
+     if audit['status']!='PASS': raise SystemExit('Do not summarize incomplete/invalid v1.7 campaign: '+json.dumps(audit))
+@@ -16,10 +20,10 @@ def main():
+     df=pd.read_csv(ROOT/'results/P1_P2_controlled/arm_outer_scores.csv')
+     out['phases']['P1_P2']={}
+     for arm,g in df.groupby('arm_id'):
+-        out['phases']['P1_P2'][arm]={'successes':int((g.status=='success').sum()),'failures':int((g.status!='success').sum()),'macro_f1':mean_sd(g.loc[g.status=='success','outer_f1_macro'])}
++        out['phases']['P1_P2'][arm]={'successes':int((g.status=='success').sum()),'failures':int((g.status!='success').sum()),'macro_f1':mean_sd(g.loc[g.status=='success','outer_f1_macro']) if (g.status=='success').any() else mean_sd([]),**summarize_classes(g.loc[g.status=='success'].to_dict('records'))}
+     for name in ['P3_TPE','P3_Random']:
+         s=json.loads((ROOT/'results'/name/'campaign_summary.json').read_text())
+-        out['phases'][name]={'outer_macro_f1':mean_sd(s['outer_f1_macro_by_fold']),'outer_f1_fraud':mean_sd([r['outer_f1_minority'] for r in s['folds']]),
++        out['phases'][name]={'outer_macro_f1':mean_sd(s['outer_f1_macro_by_fold']),**summarize_classes(s['folds']),
+             'outer_ap':mean_sd([r['outer_average_precision'] for r in s['folds']]),'trials':sum(r['trials_completed'] for r in s['folds']),'sampler_audit_events':s['sampler_audit_events']}
+     t=json.loads((ROOT/'results/P3_TPE/campaign_summary.json').read_text());r=json.loads((ROOT/'results/P3_Random/campaign_summary.json').read_text())
+     a={x['outer_fold']:x['outer_f1_macro'] for x in t['folds']};b={x['outer_fold']:x['outer_f1_macro'] for x in r['folds']}
+@@ -28,8 +32,8 @@ def main():
+         'warning':'Six overlapping outer folds; descriptive only, no independent-sample test.'}
+     rows=json.loads((ROOT/'results/P4_automl_tools/tool_outer_folds.json').read_text());out['phases']['P4_tools']={}
+     for tool in sorted({x['tool'] for x in rows}):
+-        g=[x for x in rows if x['tool']==tool];out['phases']['P4_tools'][tool]={'successes':sum(x['status']=='success' for x in g),'failures':sum(x['status']!='success' for x in g),'macro_f1':mean_sd([x['outer_f1_macro'] for x in g if x['status']=='success'])}
++        g=[x for x in rows if x['tool']==tool];out['phases']['P4_tools'][tool]={'successes':sum(x['status']=='success' for x in g),'failures':sum(x['status']!='success' for x in g),'macro_f1':mean_sd([x['outer_f1_macro'] for x in g if x['status']=='success']),**summarize_classes([x for x in g if x['status']=='success'])}
+     p5=pd.read_csv(ROOT/'results/P5_temporal/temporal_outer_scores.csv');out['phases']['P5_temporal']={}
+-    for arm,g in p5.groupby('arm_id'):out['phases']['P5_temporal'][arm]={'successes':int((g.status=='success').sum()),'failures':int((g.status!='success').sum()),'macro_f1':mean_sd(g.loc[g.status=='success','outer_macro_f1'])}
++    for arm,g in p5.groupby('arm_id'):out['phases']['P5_temporal'][arm]={'successes':int((g.status=='success').sum()),'failures':int((g.status!='success').sum()),'macro_f1':mean_sd(g.loc[g.status=='success','outer_macro_f1']) if (g.status=='success').any() else mean_sd([]),**summarize_classes(g.loc[g.status=='success'].to_dict('records'))}
+     path=ROOT/'results/INTEGRATED_SUMMARY.json';path.write_text(json.dumps(out,indent=2)+'\n');print(path)
+ if __name__=='__main__':main()
+diff --git a/src/verify_v17_results.py b/src/verify_v17_results.py
+index c4c6fd2..ee2bb9f 100644
+--- a/src/verify_v17_results.py
++++ b/src/verify_v17_results.py
+@@ -4,14 +4,21 @@ import json
+ import pandas as pd
+ from protocol_lock import ROOT,verify as verify_commitment
+ from audit_splits import verify as verify_splits
++from ciciot2023_metrics import validate_class_metrics
+ 
+ def verify():
+     lock=verify_commitment(); split=verify_splits()
+     missing=[]; problems=[]; phases={}
++    def check_classes(rows, phase, cm_key='confusion_matrix', macro_key='outer_f1_macro'):
++        for i,r in enumerate(rows):
++            if r.get('status','success')!='success': continue
++            try: validate_class_metrics(r,cm_key,macro_key)
++            except (KeyError,ValueError,TypeError,OverflowError) as e: problems.append(f'{phase} row {i+1}: {e}')
+     p1=ROOT/'results/P1_P2_controlled'
+     if not (p1/'run_completed.json').exists(): missing.append('P1_P2_controlled')
+     else:
+         arms=pd.read_csv(p1/'arm_outer_scores.csv')
++        check_classes(arms.to_dict('records'),'P1/P2')
+         if len(arms)!=31*6: problems.append(f'P1/P2 outer rows expected 186, got {len(arms)}')
+         if arms[['arm_id','outer_fold']].duplicated().any(): problems.append('duplicate P1/P2 arm/fold rows')
+         audit=p1/'sampler_audit_events.jsonl'; events=[json.loads(l) for l in audit.read_text().splitlines() if l.strip()] if audit.exists() else []
+@@ -21,6 +28,7 @@ def verify():
+         d=ROOT/'results'/name; f=d/'campaign_summary.json'
+         if not f.exists(): missing.append(name); continue
+         s=json.loads(f.read_text()); folds=s.get('folds',[])
++        check_classes(folds,name,'outer_confusion_matrix')
+         if s.get('optimizer')!=opt or len(folds)!=6 or any(r.get('trials_completed')!=30 for r in folds): problems.append(f'{name} does not match six outer folds/30 trials')
+         if not s.get('sampler_audit_all_train_only'): problems.append(f'{name} sampler audit failed')
+         phases[name]={'outer_folds':len(folds),'trials':sum(r.get('trials_completed',0) for r in folds),'macro_f1_mean':s.get('outer_f1_macro_mean'),'macro_f1_sd':s.get('outer_f1_macro_sd'),'sampler_events':s.get('sampler_audit_events')}
+@@ -28,6 +36,7 @@ def verify():
+     if not p4.exists(): missing.append('P4_automl_tools')
+     else:
+         rows=json.loads(p4.read_text())
++        check_classes(rows,'P4')
+         if len(rows)!=48: problems.append(f'P4 expected 48 tool/fold records, got {len(rows)}')
+         for r in rows:
+             if r.get('status')=='success' and r.get('outer_f1_macro') is None: problems.append('P4 successful row missing score')
+@@ -37,6 +46,7 @@ def verify():
+     if not p5.exists(): missing.append('P5_temporal')
+     else:
+         rows=pd.read_csv(p5)
++        check_classes(rows.to_dict('records'),'P5','confusion_matrix','outer_macro_f1')
+         if len(rows)!=9: problems.append(f'P5 expected 9 records, got {len(rows)}')
+         phases['P5_temporal']={'records':len(rows),'successes':int((rows.status=='success').sum()),'failures':int((rows.status!='success').sum())}
+     if missing or problems: return {'status':'INCOMPLETE' if missing else 'FAIL','missing_phases':missing,'problems':problems,'phases':phases,'commitment':lock,'splits':split}
