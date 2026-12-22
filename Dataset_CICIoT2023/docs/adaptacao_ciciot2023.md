@@ -136,3 +136,11 @@ Teste diagnóstico realizado sobre os primeiros e últimos 1.000 registros usand
 | `config/protocol.json:17,21–22,116` | Métricas específicas de fraude e razão P2 0,10 | Novo protocolo documentará codificação e nomenclatura; preservar valor fixo |
 
 Não substituir globalmente `pos_label=1` por 0: classe positiva Malicious=1 e minoritária Benign=0 são conceitos distintos. O objetivo Macro-F1 não muda. As correções propostas devem ser aplicadas somente à cópia da Máquina 2, com atualização coerente dos produtores, consumidores e verificadores dos resultados. A alteração do intervalo de busca P3 aguarda confirmação do pesquisador; nenhum código de campanha foi modificado neste passo.
+
+## Etapa 9.5.2 — intervalo P3 aprovado (22/12/2026)
+
+O pesquisador confirmou explicitamente a mudança do limite inferior de 0,03 para 0,06. A base fixa possui 1.092.971 Benign (classe 0) e 19.961.231 Malicious (classe 1), com razão minoria/maioria 0,054754689227332724. O intervalo logarítmico [0,06; 0,30] é comum aos dois otimizadores porque ambos chamam a função `suggest()` de `src/campaign_v17_joint.py`. O valor P2 continua 0,10. Não se alteram samplers, classificadores, objetivo Macro-F1, semente, limiar, folds ou orçamento de trials.
+
+[Patch 9.5.2](../patches/9.5.2_p3_sampling_strategy.patch) preparado a partir do commit de referência `99f1f5bc557622489f230cbc7085106df0e23201`, alterando exclusivamente a linha da sugestão de `sampling_strategy`. A decisão está aprovada, mas a execução da célula de aplicação e verificação no clone local da Máquina 2 ainda aguarda a saída do pesquisador. O intervalo precisa ser validado com as contagens efetivas de cada partição de treinamento; ele não garante sucesso de cada sampler, especialmente métodos de vizinhança e limpeza.
+
+A adaptação semântica das métricas (minoria Benign=0 versus classe positiva Malicious=1) fica para a próxima subetapa, de modo a alterar produtores, consumidores e verificadores de forma coerente. A base, a campanha original e o compromisso experimental não foram modificados por esta publicação. O protocolo CICIoT2023 não está congelado e nenhum novo treinamento está autorizado nesta etapa.
