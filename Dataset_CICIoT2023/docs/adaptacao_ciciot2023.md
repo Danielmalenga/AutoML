@@ -49,6 +49,21 @@ O benchmark usa nested CV repetida 3 × 2 interna/externa sobre o pool reunido. 
 ## Viabilidade e próximos passos
 
 - A matriz de preditores float64 sem cópias ocupa cerca de 6,12 GiB; a memória de treino, pré-processamento, vizinhos, amostragem e refit pode exceder 8 GiB. Avaliar recursos e testar com subconjunto de diagnóstico identificado, sem apresentar smoke test como resultado final.
-- Conectar dois notebooks locais a ambientes distintos, mas lembrar que CPU, memória e Docker Engine são compartilhados. Não comprometer a campanha de referência que já está em execução.
+- Conexões dos dois notebooks locais confirmadas; CPU, memória, venv e Docker Engine são compartilhados. Não comprometer a campanha de referência que já está em execução.
 - Preservar a verificação do hash local (já aprovada), exportar os notebooks e inventário, definir licença/proveniência, congelar splits e orçamento, pré-registrar alteração em relação à referência e só então treinar.
 - Guardar separado `Credit Card Fraud / reprodução original` e `CICIoT2023 / adaptação` em futuros resultados. Para o cenário binário, reportar F1 de Benign e Malicious, Macro-F1 e demais métricas com semântica explícita; cenários 8 e 34 classes são extensão posterior, não resultado desta campanha.
+
+## Etapa 9.1 — inventário e inspeção do código de referência (22/12/2026)
+
+A célula de verificação executada no notebook CICIoT2023 confirmou a existência do repositório local, HEAD `99f1f5bc557622489f230cbc7085106df0e23201`, 19 scripts Python em `src/` e a presença da matriz definitiva de 6,31 GiB. A inspeção subsequente consultou os arquivos versionados do mesmo commit no GitHub; não alterou o checkout em execução.
+
+| Elemento | Comportamento original verificado | Adaptação a estudar |
+|---|---|---|
+| `campaign_v17_joint.py` (`load_all`, linhas 29–38) | Reúne CSVs de treino/validação e indexa por `_row_id` | Ler NPY estruturado preservando IDs, 39 atributos e classes; excluir metadados dos preditores |
+| `freeze_splits.py` e `audit_splits.py` | Congelam/auditam splits e janelas dependentes de `Time` | Separar validação aninhada estratificada da P5; não inventar timestamps |
+| `campaign_v17_joint.py` (`suggest`, linhas 40–61) | `sampling_strategy` de 0,03 a 0,30; P2 fixo 0,10 | Limite inferior inválido para parte da busca quando razão minoria/maioria ≈ 0,05475; congelar espaço comum para TPE/Random antes do treino |
+| Métricas dos painéis | F1 da minoria codifica `pos_label=1` na referência; AP e probabilidades referem-se a classe 1 | Manter classe 1 Malicious e classe 0 Benign; métricas por classe explicitadas; minoria = Benign |
+| `fit_predict`, previsão OOF e `run_automl_panel.py` | Fatias/cópias de DataFrame, padronização, reamostragem e materialização de resultados; painel AutoML grava CSV por execução | Avaliar memória e I/O; escrever evidências em lotes, testar equivalência antes do protocolo final |
+| `config/protocol.json`, `protocol_lock.py`, verificadores | Protocolo e compromisso vinculados à base original | Novo compromisso e verificações para CICIoT2023, sem sobrescrever a referência |
+
+A semente original é 20261117, com CV externa e interna 3 × 2, 30 trials por fold externo por otimizador, objetivo Macro-F1 e limiar de 0,05 a 0,95 em passos de 0,01. O limite original é 2 CPUs e 8 GiB por container. Só a matriz numérica float64 ocupa ~6,12 GiB; cópias e modelos podem ultrapassar o limite. P3 mantém listas de dicionários de previsões externas acumuladas (duas previsões por registro, ~42,1 milhões ao final), exigindo atenção especial à materialização. Não foi tomada decisão de reduzir dados, precisão, folds ou orçamento. A próxima etapa é verificar cabeçalho/estrutura do NPY sem carregar os dados e planejar uma cópia separada do código.
