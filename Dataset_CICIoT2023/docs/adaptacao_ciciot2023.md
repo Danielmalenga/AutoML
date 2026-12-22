@@ -91,7 +91,7 @@ Próximo passo: módulo auxiliar de carregamento NPY em modo somente leitura (`m
 
 ## Etapa 9.4.1–9.4.2 — carregador NPY e teste amostral
 
-Módulo auxiliar `src/ciciot2023_data.py` criado na cópia de adaptação. O código fornecido para a célula de criação foi versionado em [scripts/ciciot2023_data.py](../scripts/ciciot2023_data.py) (blob Git `90b8ccdcafd380e3ec522961693804b438cbc1f8`); a identidade byte a byte do arquivo local com o publicado ainda deve ser conferida por hash.
+Módulo auxiliar `src/ciciot2023_data.py` criado na cópia de adaptação. O código fornecido para a célula de criação foi versionado em [scripts/ciciot2023_data.py](../scripts/ciciot2023_data.py) (blob Git `90b8ccdcafd380e3ec522961693804b438cbc1f8`); a identidade do arquivo local com o publicado foi posteriormente conferida pelo hash Git (etapa 9.4.3).
 
 | Saída diagnóstica | Resultado observado |
 |---|---|
@@ -103,3 +103,9 @@ Módulo auxiliar `src/ciciot2023_data.py` criado na cópia de adaptação. O có
 | Código de saída do subprocesso | 0 |
 
 O carregador usa `np.load(..., mmap_mode='r', allow_pickle=False)`; a matriz completa não é materializada por esse carregador. O teste foi executado no Python do venv original como fallback de leitura, sem instalar dependências, e excluiu `Class`, `classe_original` e `_row_id` dos preditores. A leitura amostral não prova finitude/ordenação global nem viabilidade de treino; esses pontos dependem da auditoria anterior e de testes posteriores. O carregador não substitui a verificação SHA-256. Os scripts originais ainda não foram integrados/modificados. Próxima etapa: verificar contrato Pandas/ordem de atributos com lote pequeno e, antes de incorporar o carregador integral aos painéis, planejar uso de memória e divisão de dados.
+
+## Etapa 9.4.3 — identidade do código e metadados
+
+A consulta `git hash-object` retornou `90b8ccdcafd380e3ec522961693804b438cbc1f8`, igual ao blob do carregador publicado (PASS). O estado Git da cópia apresentou exclusivamente `?? src/ciciot2023_data.py`; os scripts rastreados permanecem sem alterações. A saída do manifesto local confirmou 21.054.202 registros, 39 atributos preditores em ordem explícita, Benign = 1.092.971 e Malicious = 19.961.231, hash da matriz e 905 pares conflitantes removidos. A transcrição do JSON exibido na célula foi preservada em [dados/manifesto_base_final_recuperada.json](../dados/manifesto_base_final_recuperada.json). Essa transcrição preserva os metadados, não comprova identidade byte a byte com o arquivo de manifesto local. O SHA-256 citado é da matriz, não do JSON; os hashes do relatório de conflitos e manifesto de origem foram transcritos, sem revalidação dos respectivos arquivos nesta etapa.
+
+Próximo passo: teste de compatibilidade do contrato NumPy → Pandas (DataFrame X, Series y, índice `_row_id`) em lote pequeno e com os nomes dos atributos na ordem do manifesto. Nenhum treinamento nem modificação dos scripts originais.
