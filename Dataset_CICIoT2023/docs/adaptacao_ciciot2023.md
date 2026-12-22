@@ -67,3 +67,18 @@ A célula de verificação executada no notebook CICIoT2023 confirmou a existên
 | `config/protocol.json`, `protocol_lock.py`, verificadores | Protocolo e compromisso vinculados à base original | Novo compromisso e verificações para CICIoT2023, sem sobrescrever a referência |
 
 A semente original é 20261117, com CV externa e interna 3 × 2, 30 trials por fold externo por otimizador, objetivo Macro-F1 e limiar de 0,05 a 0,95 em passos de 0,01. O limite original é 2 CPUs e 8 GiB por container. Só a matriz numérica float64 ocupa ~6,12 GiB; cópias e modelos podem ultrapassar o limite. P3 mantém listas de dicionários de previsões externas acumuladas (duas previsões por registro, ~42,1 milhões ao final), exigindo atenção especial à materialização. Não foi tomada decisão de reduzir dados, precisão, folds ou orçamento. A próxima etapa é verificar cabeçalho/estrutura do NPY sem carregar os dados e planejar uma cópia separada do código.
+
+## Etapa 9.2 — estrutura NPY confirmada (22/12/2026)
+
+A leitura somente do cabeçalho no Colab conectado ao WSL2 retornou NPY 1.0, shape `(21054202,)`, `fortran_order=False` e dtype estruturado conforme tabela.
+
+| Campo | Tipo | Papel |
+|---|---|---|
+| `_row_id` | `<i8` (int64) | Identidade da observação, excluída dos preditores |
+| `Class` | `\|u1` (uint8) | Alvo binário (0 Benign, 1 Malicious) |
+| `classe_original` | `\|u1` (uint8) | Metadado de classe original; não usar como preditor |
+| `atributos` | `<f8`, shape `(39,)` | Vetor de 39 preditores float64 |
+
+Arquivo: 6.779.453.236 bytes (6,31 GiB arredondados); 322 bytes/registro × 21.054.202 = 6.779.453.044 bytes de dados, diferença de 192 bytes compatível com cabeçalho NPY e padding. A matriz de atributos isolada ocupa 6,117775 GiB. Volume de armazenamento WSL2: 1.006,85 GiB totais, 903,34 GiB disponíveis no instante observado. A inspeção confirma estrutura e tamanho; não reconta classes nem revalida todo o conteúdo, já identificado pelo SHA-256 da matriz. Nenhum treinamento foi iniciado.
+
+Próxima etapa: criar um clone local independente fixado ao commit de referência, sem copiar arquivos não rastreados da campanha e sem alterar o checkout em execução. O destino proposto será `Maquina_2_CICIoT2023/benchmark_ciciot2023`, com branch local `adaptacao-ciciot2023-v17`. A troca do carregador e os testes de memória ficam para etapas posteriores.
