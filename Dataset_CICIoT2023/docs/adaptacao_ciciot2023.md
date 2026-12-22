@@ -82,3 +82,9 @@ A leitura somente do cabeçalho no Colab conectado ao WSL2 retornou NPY 1.0, sha
 Arquivo: 6.779.453.236 bytes (6,31 GiB arredondados); 322 bytes/registro × 21.054.202 = 6.779.453.044 bytes de dados, diferença de 192 bytes compatível com cabeçalho NPY e padding. A matriz de atributos isolada ocupa 6,117775 GiB. Volume de armazenamento WSL2: 1.006,85 GiB totais, 903,34 GiB disponíveis no instante observado. A inspeção confirma estrutura e tamanho; não reconta classes nem revalida todo o conteúdo, já identificado pelo SHA-256 da matriz. Nenhum treinamento foi iniciado.
 
 Próxima etapa: criar um clone local independente fixado ao commit de referência, sem copiar arquivos não rastreados da campanha e sem alterar o checkout em execução. O destino proposto será `Maquina_2_CICIoT2023/benchmark_ciciot2023`, com branch local `adaptacao-ciciot2023-v17`. A troca do carregador e os testes de memória ficam para etapas posteriores.
+
+## Etapa 9.3 — clone independente criado (22/12/2026)
+
+Saída apresentada pelo pesquisador confirma o clone local em `Maquina_2_CICIoT2023/benchmark_ciciot2023`, branch `adaptacao-ciciot2023-v17`, HEAD `99f1f5bc557622489f230cbc7085106df0e23201`, 19 scripts Python e `git status --short` sem saída. O clone utilizou `--no-local --no-checkout` e o branch foi criado a partir do commit fixado; o remote foi orientado para a origem pública. Até esta etapa, não foram realizadas alterações no código da cópia nem iniciados novos treinamentos. A matriz permanece fora do clone.
+
+Próximo passo: módulo auxiliar de carregamento NPY em modo somente leitura (`mmap_mode='r'`, `allow_pickle=False`), com validação de shape, dtype e limites de leitura, sem montar um DataFrame integral e sem expor os campos de rótulo como preditores. O teste amostral de I/O é diagnóstico, não treinamento ou substituição da auditoria integral. A integração com `load_all` e o protocolo ainda não está implementada.
