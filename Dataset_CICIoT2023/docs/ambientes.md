@@ -2,8 +2,8 @@
 
 | Ambiente | Finalidade | Estado em 22/12/2026 |
 |---|---|---|
-| Notebook 1 (Colab) | Reprodução original do Credit Card Fraud | Instalação Python e dependências, preparação e divisões originais verificadas; runtime local planejado |
-| Notebook 2 (Colab) | Adaptação ao CICIoT2023 | Base recuperada; matriz validada no Drive e WSL2; runtime local planejado |
+| Notebook 1 (Colab) | Reprodução original do Credit Card Fraud | Instalação Python e dependências, preparação e divisões originais verificadas; servidor local iniciado; conexão Colab pendente |
+| Notebook 2 (Colab) | Adaptação ao CICIoT2023 | Base recuperada; matriz validada no Drive e WSL2; servidor local iniciado; conexão Colab pendente |
 | WSL2 Ubuntu-AutoML (Docker) | Campanha original atualmente em execução | P3_Random ativo |
 
 O ambiente WSL2 informado possui 8 CPUs e 15 GiB de RAM. O container de controle usa limite de 2 CPUs e 8 GiB. Os notebooks locais deverão ter diretórios e servidores Jupyter distintos (portas propostas 8891 e 8892), mas compartilharão hardware e Docker Engine. Não executar treinamentos concorrentes para comparar tempos, ou sem dimensionar recursos. Não reiniciar o Docker ou WSL2 durante a campanha.
@@ -44,3 +44,14 @@ Conforme saídas do terminal fornecidas pelo pesquisador, o WSL2 tinha 8 CPUs, 1
 ![Arquitetura planejada: duas máquinas Colab conectadas às portas 8891 e 8892 no WSL2, com Docker Engine e recursos compartilhados; campanha original preservada.](arquitetura_colab_wsl2_docker.webp)
 
 *Figura fornecida pelo pesquisador em 22/12/2026. Representa a arquitetura proposta; não comprova por si só que as conexões foram estabelecidas.*
+
+## Inicialização dos servidores (22/12/2026)
+
+As saídas do Jupyter Server 2.21.3 confirmaram a inicialização em loopback nas portas previstas e com diretórios raiz distintos:
+
+| Ambiente | Porta | Horário de inicialização (BRT, conforme log) | Estado |
+|---|---:|---|---|
+| CICIoT2023 | 8892 | 19:26:11 | Inicialização confirmada |
+| Credit Card Fraud | 8891 | 19:34:30 | Inicialização confirmada |
+
+As extensões Notebook, JupyterLab e jupyter_server_terminals foram carregadas. O aviso sobre servidores de linguagem não instalados não impediu a inicialização. A autenticação por token permanece habilitada; credenciais foram omitidas deste registro. A disponibilidade simultânea das duas portas, o acesso pelo navegador Windows e a execução de células via Colab ainda devem ser validados. Nenhum treinamento novo foi confirmado. A campanha original não deve ser interrompida; qualquer reinício necessário restringe-se aos novos servidores Jupyter.
