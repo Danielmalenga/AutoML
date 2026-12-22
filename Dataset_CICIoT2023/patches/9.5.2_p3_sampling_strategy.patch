@@ -1,0 +1,12 @@
+diff --git a/src/campaign_v17_joint.py b/src/campaign_v17_joint.py
+--- a/src/campaign_v17_joint.py
++++ b/src/campaign_v17_joint.py
+@@ -40,7 +40,7 @@
+ def suggest(trial):
+     sn=trial.suggest_categorical('sampler',SAMPLERS)
+     sp={}
+-    if sn!='none': sp['sampling_strategy']=trial.suggest_float('sampling_strategy',.03,.30,log=True)
++    if sn!='none': sp['sampling_strategy']=trial.suggest_float('sampling_strategy',.06,.30,log=True)
+     if sn in ('SMOTE','BorderlineSMOTE','SMOTEENN','SMOTETomek'):
+         sp['k_neighbors']=trial.suggest_int('k_neighbors',3,7)
+     if sn=='ADASYN': sp['n_neighbors']=trial.suggest_int('n_neighbors',3,7)
