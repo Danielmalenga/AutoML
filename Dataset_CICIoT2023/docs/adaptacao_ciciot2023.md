@@ -205,3 +205,7 @@ Próxima execução usa o modo `freeze` do mesmo módulo publicado, verifica pre
 ### Etapa 9.7.3 — aguardando disponibilidade da Máquina 3
 
 A saída fornecida pelo pesquisador confirmou proteção do repositório, commit/branch, integridade do módulo e localização da base: PASS. A checagem Docker identificou container da imagem de referência `f1macro-v17-control:review` em execução havia 15 horas. A fixação real deve permanecer adiada para preservar o treinamento original. A fase específica e o progresso não foram confirmados nessa saída abreviada. Não há evidência de início da leitura integral, criação do manifesto ou treinamento CICIoT2023. Próximo passo: verificar o estado da campanha original e retomar 9.7.3 apenas quando houver disponibilidade.
+
+### Atualização da disponibilidade da Máquina 3
+
+Diagnóstico fornecido em 22/12/2026 às 21h42 BRT: comando do container confirmou `src/campaign_v17_joint.py --optimizer random --out-dir results/P3_Random`. Quatro folds externos concluídos, quinto estudo iniciado e trials 0–10 concluídos, total de 131/180 (72,78% dos trials), faltando 49; ainda não há confirmação de conclusão do quinto fold. CPU 203,98%, memória 664,1 MiB/8 GiB (8,11%). O F1-macro externo do fold 4 apareceu arredondado como 0,92989 e o melhor valor interno observado do quinto fold foi 0,9269135338496224 (trial 7). Horários dos logs diferem do relógio BRT exibido; não se assumiu sincronização/fuso confirmado. A fixação 9.7.3 continua aguardando a conclusão/disponibilidade da campanha original, sem interromper o treinamento.
