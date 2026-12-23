@@ -1,0 +1,125 @@
+diff --git a/src/campaign_v17_joint.py b/src/campaign_v17_joint.py
+index c0f9b0b..b3d5649 100644
+--- a/src/campaign_v17_joint.py
++++ b/src/campaign_v17_joint.py
+@@ -19,6 +19,7 @@ from sklearn.metrics import (average_precision_score, confusion_matrix, f1_score
+ from sklearn.model_selection import RepeatedStratifiedKFold, StratifiedKFold
+ from sklearn.preprocessing import StandardScaler
+ from ciciot2023_metrics import class_metrics
++from ciciot2023_pandas import load_pandas
+ 
+ SEED=20261117
+ SAMPLERS=['none','RandomOverSampler','SMOTE','ADASYN','BorderlineSMOTE','SMOTEENN','SMOTETomek']
+@@ -28,15 +29,7 @@ def digest(ids):
+     return hashlib.sha256(np.asarray(sorted(map(int,ids)),dtype=np.int64).tobytes()).hexdigest()
+ 
+ def load_all(data_dir):
+-    tr=pd.read_csv(data_dir/'train.csv')
+-    xf=pd.read_csv(data_dir/'validation_features.csv')
+-    yl=pd.read_csv(data_dir/'validation_labels.csv').set_index('_row_id')
+-    ids=xf.pop('_row_id').astype(int).to_numpy()
+-    xf['_row_id']=ids; xf['Class']=yl.loc[ids,'Class'].to_numpy()
+-    allrows=pd.concat([tr,xf],ignore_index=True).drop_duplicates('_row_id').sort_values('_row_id')
+-    X=allrows.drop(columns=['_row_id','Class']); X.index=allrows['_row_id'].astype(int)
+-    y=pd.Series(allrows['Class'].astype(int).to_numpy(),index=X.index,name='Class')
+-    return X,y
++    return load_pandas(os.environ.get("CICIOT2023_DATA_DIR", str(data_dir)))
+ 
+ def suggest(trial):
+     sn=trial.suggest_categorical('sampler',SAMPLERS)
+diff --git a/src/ciciot2023_pandas.py b/src/ciciot2023_pandas.py
+new file mode 100644
+index 0000000..fe02387
+--- /dev/null
++++ b/src/ciciot2023_pandas.py
+@@ -0,0 +1,90 @@
++"""Build a zero-copy, read-only Pandas view of the fixed CICIoT2023 NPY."""
++import json
++from pathlib import Path
++import numpy as np
++import pandas as pd
++from ciciot2023_data import N_REGISTROS, N_ATRIBUTOS, load_ciciot2023
++
++BASE_NAME = "CICIoT2023_binario_limpo.npy"
++MANIFEST_NAME = "manifesto_base_final_recuperada.json"
++BASE_SHA256 = "911d394eefddd452b87482f9dd5cfc0e933d422759ab8ea42e875dd89ed1c323"
++FEATURES = (
++    "Header_Length",
++    "Protocol Type",
++    "Time_To_Live",
++    "Rate",
++    "fin_flag_number",
++    "syn_flag_number",
++    "rst_flag_number",
++    "psh_flag_number",
++    "ack_flag_number",
++    "ece_flag_number",
++    "cwr_flag_number",
++    "ack_count",
++    "syn_count",
++    "fin_count",
++    "rst_count",
++    "HTTP",
++    "HTTPS",
++    "DNS",
++    "Telnet",
++    "SMTP",
++    "SSH",
++    "IRC",
++    "TCP",
++    "UDP",
++    "DHCP",
++    "ARP",
++    "ICMP",
++    "IGMP",
++    "IPv",
++    "LLC",
++    "Tot sum",
++    "Min",
++    "Max",
++    "AVG",
++    "Std",
++    "Tot size",
++    "IAT",
++    "Number",
++    "Variance",
++)
++
++
++def load_pandas(data_dir):
++    """Return X and y with shared original row IDs; fail if a copy is made."""
++    root = Path(data_dir)
++    meta = json.loads((root / MANIFEST_NAME).read_text(encoding="utf-8"))
++    expected = {
++        "dataset": "CICIoT2023",
++        "cenario": "binario",
++        "arquivo": BASE_NAME,
++        "sha256": BASE_SHA256,
++        "registros": N_REGISTROS,
++        "atributos": N_ATRIBUTOS,
++        "classes_binarias": 2,
++        "Benign": 1092971,
++        "Malicious": 19961231,
++        "ordem": "_row_id",
++        "atributos_preditores": list(FEATURES),
++    }
++    for key, value in expected.items():
++        if meta.get(key) != value:
++            raise ValueError("Unexpected dataset manifest field: " + key)
++    # The manifest hash is a declared identity, not a fresh file hash.
++    x, labels, ids = load_ciciot2023(root / BASE_NAME)
++    index = pd.Index(ids, dtype="int64", name="_row_id", copy=False)
++    X = pd.DataFrame(x, index=index, columns=FEATURES, copy=False)
++    y = pd.Series(labels, index=index, name="Class", copy=False)
++    for name, view, raw in (
++        ("attributes", X.to_numpy(copy=False), x),
++        ("labels", y.to_numpy(copy=False), labels),
++        ("row IDs", index.to_numpy(copy=False), ids),
++    ):
++        if not np.shares_memory(view, raw) or view.flags.writeable:
++            raise RuntimeError("Expected a read-only shared memory view: " + name)
++    if X.shape != (N_REGISTROS, N_ATRIBUTOS) or y.shape != (N_REGISTROS,):
++        raise ValueError("Unexpected dimensions")
++    if X.index is not y.index or y.dtype != np.dtype("uint8"):
++        raise ValueError("Unexpected index or label dtype")
++    return X, y
